@@ -10,7 +10,7 @@
 body{margin:0;font-family:'Helvetica Neue',Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;background:#fff;overflow:hidden}
 #ui-panel{position:absolute;top:10px;left:10px;width:var(--panel-width);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);background:rgba(255,255,255,.95);padding:15px 15px 40px;border-radius:15px;z-index:100;box-shadow:0 8px 32px rgba(0,0,0,.1);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-sizing:border-box;transition:all .2s ease-out}
 #canvas-container{width:100vw;height:100vh;cursor:move;touch-action:none}
-#ui-panel.collapsed{max-height:none!important;padding:10px 15px!important;overflow:hidden!important;width:auto;max-width:calc(100vw - 20px)}
+#ui-panel.collapsed{max-height:none!important;padding:8px 10px!important;overflow:hidden!important;width:auto;max-width:calc(100vw - 20px)}
 @media screen and (max-width:480px){:root{--panel-width:calc(100vw - 20px)}#ui-panel{left:10px;right:10px}#ui-panel.collapsed{right:auto}}
 @media screen and (orientation:landscape) and (max-height:500px){:root{--panel-width:260px}#ui-panel{top:5px;left:5px;padding:10px;max-height:calc(100vh - 10px)}.app-title{font-size:1.1rem}.input-group{padding:8px;margin-bottom:5px}}
 .panel-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;gap:10px;position:sticky;top:-15px;background:rgba(255,255,255,.95);padding:10px 15px;margin:-15px -15px 10px -15px;z-index:10;border-bottom:1px solid rgba(0,0,0,.05)}
@@ -139,7 +139,7 @@ input[type=number]{-moz-appearance:textfield}
     </div>
 </div>
 
-<div id="view-label" onclick="switchView()">↻ 三人称視点</div>
+<div id="view-label" onclick="if(!window.__viewTapMoved)switchView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView();}">↻ 三人称視点</div>
 <script>
     // 視点ボタンの現在表示を本体で同期する（lang-button.js の後付け書き換えに頼らない）
     window.syncViewBtn = function () {
@@ -151,6 +151,17 @@ input[type=number]{-moz-appearance:textfield}
         var name = text === '三人称視点' ? '全体三人称' : text.replace(/\s*の視点$/, ' 一人称');
         btn.textContent = '🔄 視点を切り替える（現在：' + name + '）';
     };
+    // 右下ラベルのキーボード操作とドラッグ誤タップ防止（lang-button.js 相当を本体で）
+    (function () {
+        var vl = document.getElementById('view-label');
+        if (!vl) return;
+        vl.setAttribute('role', 'button');
+        vl.setAttribute('tabindex', '0');
+        var sx = 0, sy = 0, st = 0;
+        vl.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; st = Date.now(); window.__viewTapMoved = false; e.stopPropagation(); });
+        vl.addEventListener('pointerup', function (e) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10 || Date.now() - st >= 600) window.__viewTapMoved = true; e.stopPropagation(); });
+        ['mousedown', 'touchstart', 'touchmove'].forEach(function (t) { vl.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+    })();
 </script>
 <div class="crosshair" id="crosshair" style="display:none"></div>
 <div id="canvas-container"></div>
