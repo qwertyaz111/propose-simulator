@@ -92,13 +92,13 @@ input[type=number]{-moz-appearance:textfield}
             <div class="section-header"><strong>プロポーズ設定</strong></div>
             <div class="input-item" style="margin-bottom:8px">
                 <span class="hint">プロポーズのポーズ（BからAへ）</span>
-                <div class="radio-switch">
-                    <input type="radio" id="pose-hand" name="confessPose" value="hand" checked onchange="updateScene()"><label for="pose-hand">✋手</label>
-                    <input type="radio" id="pose-letter" name="confessPose" value="letter" onchange="updateScene()"><label for="pose-letter">💌手紙</label>
-                    <input type="radio" id="pose-choco" name="confessPose" value="choco" onchange="updateScene()"><label for="pose-choco">🍫チョコ</label>
-                    <input type="radio" id="pose-rose" name="confessPose" value="rose" onchange="updateScene()"><label for="pose-rose">🌹バラ</label>
-                    <input type="radio" id="pose-ring" name="confessPose" value="ring" onchange="updateScene()"><label for="pose-ring">💍指輪</label>
-                </div>
+                <select id="confessPose" onchange="updateScene()">
+                    <option value="hand" selected>✋手</option>
+                    <option value="letter">💌手紙</option>
+                    <option value="choco">🍫チョコ</option>
+                    <option value="rose">🌹バラ</option>
+                    <option value="ring">💍指輪</option>
+                </select>
             </div>
             <div class="input-item" id="hand-side-box" style="margin-bottom:8px">
                 <span class="hint">差し出す手（Bの手）</span>
@@ -581,7 +581,7 @@ function bouquet() {
 }
 function getOpts() {
     return {
-        pose: document.querySelector('input[name="confessPose"]:checked').value,
+        pose: $('confessPose').value,
         ok: document.querySelector('input[name="confessResult"]:checked').value === 'success',
         side: document.querySelector('input[name="handSide"]:checked').value
     };
